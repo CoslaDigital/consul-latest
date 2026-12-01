@@ -9,11 +9,14 @@
       &::after {
         content: "";
         display: block;
-        margin-bottom: calc($line-height / 3);
+        margin-bottom: calc($line-height / 2); // Slightly more breathing room between stacked links
       }
     }
 
     a {
+      display: inline-block;
+      overflow-wrap: anywhere;
+
       &[href^="mailto:"] {
         @include has-fa-icon(envelope, regular);
       }
@@ -22,9 +25,14 @@
         @include has-fa-icon(globe, solid);
       }
 
+      &[href*="gitbook.io"] {
+        @include has-fa-icon(book, solid);
+      }
+
       &::before {
-        margin-#{$global-right}: 0.2em;
-        transform: translateY(-0.2em);
+        display: inline-block;
+        margin-#{$global-right}: 0.4em;
+        transform: translateY(-0.05em);
       }
     }
   }
