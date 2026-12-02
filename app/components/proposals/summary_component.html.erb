@@ -29,7 +29,7 @@
     <aside class="sidebar">
       <%= link_to t("proposals.index.start_proposal"), new_proposal_path, class: "button radius expand" %>
       <%= render "shared/tag_cloud", taggable: "Proposal" %>
-      <%= render "categories" %>
+      <%= render Proposals::CategoriesComponent.new(search: params[:search]) %>
       <%= render Proposals::GeozonesComponent.new %>
     </aside>
   </div>
