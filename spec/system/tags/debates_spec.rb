@@ -59,7 +59,7 @@ describe "Tags" do
     fill_in_ckeditor "Initial debate text", with: "Description"
     check "debate_terms_of_service"
 
-    fill_in "debate_tag_list", with: "Impuestos, Economía, Hacienda"
+    fill_in_tag_list "Impuestos, Economía, Hacienda"
 
     click_button "Start a debate"
 
@@ -67,6 +67,27 @@ describe "Tags" do
     expect(page).to have_content "Economía"
     expect(page).to have_content "Hacienda"
     expect(page).to have_content "Impuestos"
+  end
+
+  scenario "Create with category tags" do
+    create(:tag, :category, name: "Education")
+    create(:tag, :category, name: "Health")
+
+    login_as(create(:user))
+    visit new_debate_path
+    fill_in_new_debate_title with: "Schools open late"
+    fill_in_ckeditor "Initial debate text", with: "A description with enough characters"
+    check "debate_terms_of_service"
+
+    find("label", exact_text: "Education").click
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+
+    within ".tags" do
+      expect(page).to have_content "Education"
+      expect(page).not_to have_content "Health"
+    end
   end
 
   scenario "Create with too many tags" do
@@ -78,7 +99,7 @@ describe "Tags" do
     fill_in_ckeditor "Initial debate text", with: "Description"
     check "debate_terms_of_service"
 
-    fill_in "debate_tag_list", with: "Impuestos, Economía, Hacienda, Sanidad, Educación, Política, Igualdad"
+    fill_in_tag_list "Impuestos, Economía, Hacienda, Sanidad, Educación, Política, Igualdad"
 
     click_button "Start a debate"
 
@@ -96,7 +117,7 @@ describe "Tags" do
     fill_in_ckeditor "Initial debate text", with: "A description suitable for this test"
     check "debate_terms_of_service"
 
-    fill_in "debate_tag_list", with: "user_id=1, &a=3, <script>alert('hey');</script>"
+    fill_in_tag_list "user_id=1, &a=3, <script>alert('hey');</script>"
 
     click_button "Start a debate"
 
@@ -113,9 +134,9 @@ describe "Tags" do
     login_as(debate.author)
     visit edit_debate_path(debate)
 
-    expect(page).to have_css "input[value='Economía']"
+    expect(page).to have_css ".taggable-fields .item[data-value='Economía']"
 
-    fill_in "debate_tag_list", with: "Economía, Hacienda"
+    fill_in_tag_list "Hacienda"
     click_button "Save changes"
 
     expect(page).to have_content "Debate updated successfully."
@@ -131,7 +152,7 @@ describe "Tags" do
     login_as(debate.author)
     visit edit_debate_path(debate)
 
-    fill_in "debate_tag_list", with: ""
+    remove_tag_list_tag "Economía"
     click_button "Save changes"
 
     expect(page).to have_content "Debate updated successfully."

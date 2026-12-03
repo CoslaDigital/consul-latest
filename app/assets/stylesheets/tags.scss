@@ -1,3 +1,49 @@
 .tags {
   @extend %tags;
 }
+
+.taggable-fields {
+
+  .tags {
+    margin-bottom: $line-height;
+  }
+
+  .tags input[type="checkbox"] {
+    @include element-invisible;
+
+    &:focus + label {
+      @include focus-outline;
+    }
+
+    &:checked + label {
+      @extend %checked-badge;
+    }
+
+    + label {
+      @extend %tag;
+      cursor: pointer;
+      font-weight: normal;
+      margin-left: 0;
+      margin-right: rem-calc(3);
+    }
+  }
+}
+
+fieldset.taggable-fields {
+  > legend {
+    margin-bottom: 0;
+  }
+
+  .help-text {
+    font-size: $base-font-size;
+  }
+
+  > p.help-text {
+    line-height: inherit;
+    margin-bottom: $form-spacing * 0.5;
+  }
+
+  .tags {
+    margin-bottom: 0;
+  }
+}

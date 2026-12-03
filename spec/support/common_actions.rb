@@ -99,8 +99,19 @@ module CommonActions
   end
 
   def remove_sdg_goal_or_target_tag(code)
-    within "span[data-val='#{code}']" do
+    within ".item[data-value='#{code}']" do
       click_button "Remove"
+    end
+  end
+
+  def with_sleep_after_validations(model, &block)
+    sleep_a_bit = -> { sleep 0.2 }
+    model.set_callback(:validation, :after, sleep_a_bit)
+
+    begin
+      block.call
+    ensure
+      model.skip_callback(:validation, :after, sleep_a_bit)
     end
   end
 end

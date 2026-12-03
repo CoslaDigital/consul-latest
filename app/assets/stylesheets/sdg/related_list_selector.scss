@@ -5,11 +5,13 @@
     margin-bottom: 0;
   }
 
-  .amsify-suggestags-area .amsify-select-tag {
-    color: $sdg-text;
+  .ts-wrapper.multi:not(.disabled) .ts-control > .item {
+    &[data-value] {
+      color: $sdg-text;
+    }
 
     @each $code, $color in $sdg-colors {
-      &[data-val^="#{$code}"] {
+      &[data-value^="#{$code}"] {
         background-color: $color;
       }
     }
@@ -37,8 +39,8 @@
         @include focus-outline;
       }
 
-      &:checked + label img {
-        opacity: 0.15;
+      &:checked + label {
+        @extend %checked-badge;
       }
     }
   }
@@ -51,28 +53,6 @@
 
   .input-section {
     margin-bottom: calc(2 * $line-height / 3);
-  }
-
-  .amsify-suggestags-area {
-    position: relative;
-
-    .amsify-suggestags-list {
-      top: $input-height;
-    }
-  }
-
-  .amsify-suggestags-input-area {
-    display: flex;
-    flex-wrap: wrap;
-
-    > input {
-      margin-bottom: calc($line-height / 4) !important;
-      order: -1;
-    }
-  }
-
-  .remove-tag {
-    color: $sdg-text;
   }
 
   h3 {

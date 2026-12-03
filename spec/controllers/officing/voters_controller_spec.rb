@@ -5,23 +5,6 @@ describe Officing::VotersController do
     let(:officer) { create(:poll_officer) }
     before { sign_in(officer.user) }
 
-    it "does not create two records with two simultaneous requests", :race_condition do
-      poll = create(:poll, officers: [officer])
-      user = create(:user, :level_two)
-
-      2.times.map do
-        Thread.new do
-          post :create, params: {
-            voter: { poll_id: poll.id, user_id: user.id },
-            format: :js
-          }
-        end
-      end.each(&:join)
-
-      expect(Poll::Voter.count).to eq 1
-      expect(Poll::Voter.last.officer_id).to eq(officer.id)
-    end
-
     it "stores officer and booth information" do
       user = create(:user, :in_census)
       poll1 = create(:poll, name: "Would you be interested in XYZ?")
@@ -72,6 +55,22 @@ describe Officing::VotersController do
       existing.reload
       expect(existing.origin).to eq "web"
       expect(existing.document_number).to eq "11223344Z"
+    end
+
+    it "creates a vote for a hidden user without restoring the account" do
+      user = create(:user, :level_two, :hidden)
+      poll = create(:poll)
+
+      booth = create(:poll_booth)
+      create(:poll_booth_assignment, poll: poll, booth: booth)
+      create(:poll_shift, officer: officer, booth: booth, date: Date.current, task: :vote_collection)
+
+      post :create, params: { voter: { poll_id: poll.id, user_id: user.id }, format: :js }
+
+      expect(response).to be_successful
+      expect(Poll::Voter.where(poll: poll, user: user).count).to eq 1
+      expect(User.ids).not_to include user.id
+      expect(User.only_hidden).to eq [user]
     end
   end
 end

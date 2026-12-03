@@ -141,7 +141,7 @@ describe Officing::Residence do
     end
   end
 
-  describe "new" do
+  describe "document_number normalization" do
     it "upcases document number" do
       residence = Officing::Residence.new(document_number: "x1234567z")
       expect(residence.document_number).to eq("X1234567Z")
@@ -189,6 +189,19 @@ describe Officing::Residence do
       expect(user.date_of_birth.day).to eq(30)
       expect(user.gender).to eq("female")
       expect(user.geozone).to eq(geozone)
+    end
+
+    it "finds an existing hidden user without restoring the account" do
+      user = create(:user, :hidden, document_number: "12345678Z", document_type: "1")
+
+      residence = build(:officing_residence, document_number: user.document_number,
+                                             document_type: user.document_type)
+      residence.save!
+
+      expect(residence.user).to eq user
+      expect(user.reload.verified_at).to be_present
+      expect(User.ids).not_to include user.id
+      expect(User.only_hidden).to eq [user]
     end
 
     it "makes half-verified users fully verified" do

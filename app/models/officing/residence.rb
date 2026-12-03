@@ -1,10 +1,12 @@
 class Officing::Residence
   include ActiveModel::Model
   include ActiveModel::Attributes
+  include ActiveModel::Attributes::Normalization
   include ActiveModel::Validations::Callbacks
+  include HasDocumentNumberAndDocumentType
 
   attribute :date_of_birth, :date
-  attr_accessor :user, :officer, :document_number, :document_type, :year_of_birth, :postal_code
+  attr_accessor :user, :officer, :year_of_birth, :postal_code
 
   before_validation :retrieve_census_data
 
@@ -17,16 +19,13 @@ class Officing::Residence
   validate :allowed_age
   validate :local_residence
 
-  def initialize(attrs = {})
-    super
-    clean_document_number
-  end
-
   def save
     return false unless valid?
 
-    if user_exists?
-      self.user = find_user_by_document
+    document_owner = User.with_hidden.by_document(document_type, document_number).first
+
+    if document_owner.present?
+      self.user = document_owner
       user.update!(verified_at: Time.current)
     else
       user_params = {
@@ -53,14 +52,6 @@ class Officing::Residence
       year_of_birth: year_of_birth,
       poll_officer: officer
     )
-  end
-
-  def user_exists?
-    find_user_by_document.present?
-  end
-
-  def find_user_by_document
-    User.find_by(document_number: document_number, document_type: document_type)
   end
 
   def local_residence
@@ -106,9 +97,5 @@ class Officing::Residence
       return true if Setting.force_presence_date_of_birth?
 
       @census_api_response.date_of_birth.year.to_s == year_of_birth.to_s
-    end
-
-    def clean_document_number
-      self.document_number = document_number.gsub(/[^a-z0-9]+/i, "").upcase if document_number.present?
     end
 end

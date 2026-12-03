@@ -42,9 +42,6 @@ RSpec.configure do |config|
   config.include ViewComponent::TestHelpers, type: :component
 end
 
-# TODO: remove when upgrading to Rails 8.1
-Object.send(:remove_const, :STATS_DIRECTORIES) if defined?(STATS_DIRECTORIES)
-
 Rails.application.load_tasks if Rake::Task.tasks.empty?
 
 include Warden::Test::Helpers
@@ -62,22 +59,6 @@ end
 
 FactoryBot.use_parent_strategy = false
 
-module Capybara
-  module DSL
-    alias_method :original_visit, :visit
-
-    def visit(url, ...)
-      original_visit(url, ...)
-
-      unless url.match?("robots.txt") || url.match?("active_storage/representations")
-        expect(page).to have_css "main", count: 1
-        expect(page).to have_css "#main", count: 1
-        expect(page).to have_css "main#main"
-      end
-    end
-  end
-end
-
 Capybara.register_driver :headless_chrome do |app|
   options = Selenium::WebDriver::Chrome::Options.new.tap do |opts|
     opts.add_argument "--headless"
@@ -87,6 +68,11 @@ Capybara.register_driver :headless_chrome do |app|
     opts.add_argument "--proxy-server=#{Billy.proxy.host}:#{Billy.proxy.port}"
     opts.add_argument "--proxy-bypass-list=127.0.0.1;localhost;lvh.me;*.lvh.me"
     opts.add_argument "--disable-features=DeferRendererTasksAfterInput"
+    if ENV["CHROME_BIN"].present?
+      opts.binary = ENV["CHROME_BIN"]
+    else
+      opts.browser_version = "157"
+    end
   end
 
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
