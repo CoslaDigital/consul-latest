@@ -14,8 +14,11 @@
 
     <div class="float-right">
       <% if @process.questions.any? %>
-        <%= link_to "Download CSV",
+        <%= link_to t("admin.legislation.questions.index.download_answers"),
                     admin_legislation_process_questions_path(@process, format: :csv),
+                    class: "button hollow" %>
+        <%= link_to t("admin.legislation.questions.index.download_comments"),
+                    comments_admin_legislation_process_questions_path(@process, format: :csv),
                     class: "button hollow" %>
       <% end %>
       <%= link_to t("admin.legislation.questions.index.create"),

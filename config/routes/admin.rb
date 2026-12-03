@@ -284,7 +284,9 @@ namespace :admin do
       resources :propositions_imports, only: [:new, :create]
 
       resources :processes do
-        resources :questions
+        resources :questions do
+          get :comments, on: :collection
+        end
         resources :proposals do
           member do
             patch :select

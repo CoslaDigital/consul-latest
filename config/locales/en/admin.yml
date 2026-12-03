@@ -784,6 +784,8 @@ en:
           back: Back
           title: Questions associated to this process
           create: Create question
+          download_answers: "Download Answers"
+          download_comments: "Download Comments"
         new:
           back: Back
           title: Create new question

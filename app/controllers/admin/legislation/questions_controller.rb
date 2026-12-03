@@ -46,6 +46,17 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
     redirect_to admin_legislation_process_questions_path, notice: notice
   end
 
+  def comments
+    @questions = @process.questions
+
+    respond_to do |format|
+      format.csv do
+        send_data Legislation::Question::CommentsExporter.new(@questions).to_csv,
+                  filename: "#{@process.title.parameterize}-comments.csv"
+      end
+    end
+  end
+
   private
 
     def question_path
