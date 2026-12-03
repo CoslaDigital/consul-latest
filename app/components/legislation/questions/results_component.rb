@@ -1,9 +1,10 @@
 class Legislation::Questions::ResultsComponent < ApplicationComponent
-  attr_reader :question
+  attr_reader :question, :title_url
   delegate :number_to_stats_percentage, to: :helpers
 
-  def initialize(question)
+  def initialize(question, title_url: nil)
     @question = question
+    @title_url = title_url
   end
 
   def option_styles(option)

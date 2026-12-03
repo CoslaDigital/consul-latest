@@ -1,5 +1,12 @@
-<div class="legislation-question-results" id="<%= question.title.parameterize %>">
-  <h3><%= question.title %></h3>
+<div class="legislation-question-results margin-bottom" id="<%= question.title.parameterize %>">
+
+  <h3>
+    <% if title_url.present? %>
+      <%= link_to question.title, title_url %>
+    <% else %>
+      <%= question.title %>
+    <% end %>
+  </h3>
 
   <% if question.question_options.any? %>
     <table id="question_<%= question.id %>_results_table" class="stack">
@@ -39,5 +46,11 @@
       <%= link_to t("legislation.questions.results.view_comments"),
                   legislation_process_question_path(question.process, question, anchor: "comments") %>
     </p>
+  <% end %>
+
+  <% if content? %>
+    <div class="legislation-question-results-actions">
+      <%= content %>
+    </div>
   <% end %>
 </div>
