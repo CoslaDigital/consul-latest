@@ -69,22 +69,34 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
       CSV.generate(headers: true) do |csv|
         csv << [
           t("admin.legislation.questions.table.title"),
+          "Total Question Answers",
+          "Total Question Comments",
           t("admin.legislation.questions.table.question_options"),
-          t("admin.legislation.questions.table.answers_count"),
-          t("admin.legislation.questions.table.comments_count")
+          "Option Answers Count"
         ]
 
         questions.includes(:question_options).each do |question|
-          options_summary = question.question_options
-                                    .map { |opt| "#{opt.value} (#{opt.answers_count})" }
-                                    .join("; ")
+          comments_count = question.comments.count
 
-          csv << [
-            question.title,
-            options_summary,
-            question.answers_count,
-            question.comments.count
-          ]
+          if question.question_options.any?
+            question.question_options.each_with_index do |option, index|
+              csv << [
+                index.zero? ? question.title : nil,
+                index.zero? ? question.answers_count : nil,
+                index.zero? ? comments_count : nil,
+                option.value,
+                option.answers_count
+              ]
+            end
+          else
+            csv << [
+              question.title,
+              question.answers_count,
+              comments_count,
+              nil,
+              nil
+            ]
+          end
         end
       end
     end
