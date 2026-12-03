@@ -47,7 +47,13 @@
           <td class="text-center"><%= process.sdg_goal_list %></td>
           <td class="text-center"><%= process.sdg_target_list %></td>
         <% end %>
-        <td><%= render Admin::TableActionsComponent.new(process) %></td>
+        <td>
+          <%= render Admin::TableActionsComponent.new(process) do |actions| %>
+            <%= actions.action(:show,
+                               text: t("admin.legislation.processes.index.view"),
+                               path: legislation_process_path(process)) %>
+          <% end %>
+        </td>
       </tr>
     <% end %>
     </tbody>
