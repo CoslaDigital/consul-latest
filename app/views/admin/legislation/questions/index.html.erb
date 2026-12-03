@@ -13,7 +13,14 @@
     <h4 class="inline-block"><%= t("admin.legislation.questions.index.title") %></h4>
 
     <div class="float-right">
-      <%= link_to t("admin.legislation.questions.index.create"), new_admin_legislation_process_question_path, class: "button" %>
+      <% if @process.questions.any? %>
+        <%= link_to "Download CSV",
+                    admin_legislation_process_questions_path(@process, format: :csv),
+                    class: "button hollow" %>
+      <% end %>
+      <%= link_to t("admin.legislation.questions.index.create"),
+                  new_admin_legislation_process_question_path,
+                  class: "button" %>
     </div>
 
     <% if @process.questions.any? %>

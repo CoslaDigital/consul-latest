@@ -6,6 +6,14 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
 
   def index
     @questions = @process.questions
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        send_data Legislation::Question::Exporter.new(@questions).to_csv,
+                  filename: "#{@process.title.parameterize}-questions.csv"
+      end
+    end
   end
 
   def new
@@ -55,4 +63,6 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
                                       translation_params(::Legislation::QuestionOption)]
       ]
     end
+
+
 end
