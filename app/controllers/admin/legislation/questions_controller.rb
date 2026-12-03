@@ -6,6 +6,15 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
 
   def index
     @questions = @process.questions
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        send_data generate_csv(@questions),
+                  filename: "#{@process.title.parameterize}-questions-#{Date.today}.csv",
+                  type: "text/csv; charset=utf-8"
+      end
+    end
   end
 
   def new
@@ -54,5 +63,29 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
         question_options_attributes: [:id, :_destroy,
                                       translation_params(::Legislation::QuestionOption)]
       ]
+    end
+
+    def generate_csv(questions)
+      CSV.generate(headers: true) do |csv|
+        csv << [
+          t("admin.legislation.questions.table.title"),
+          t("admin.legislation.questions.table.question_options"),
+          t("admin.legislation.questions.table.answers_count"),
+          t("admin.legislation.questions.table.comments_count")
+        ]
+
+        questions.includes(:question_options).each do |question|
+          options_summary = question.question_options
+                                    .map { |opt| "#{opt.value} (#{opt.answers_count})" }
+                                    .join("; ")
+
+          csv << [
+            question.title,
+            options_summary,
+            question.answers_count,
+            question.comments.count
+          ]
+        end
+      end
     end
 end
