@@ -55,6 +55,9 @@
           <% end %>
         </tbody>
       </table>
+      <% @process.questions.includes(:question_options).each do |question| %>
+        <%= render Legislation::Questions::ResultsComponent.new(question) %>
+      <% end %>
     <% end %>
   </div>
 </div>

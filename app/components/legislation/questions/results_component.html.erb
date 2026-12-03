@@ -1,0 +1,43 @@
+<div class="legislation-question-results" id="<%= question.title.parameterize %>">
+  <h3><%= question.title %></h3>
+
+  <% if question.question_options.any? %>
+    <table id="question_<%= question.id %>_results_table" class="stack">
+      <thead>
+      <tr>
+        <th scope="col"><%= t("legislation.questions.results.option") %></th>
+        <th scope="col" class="text-right"><%= t("legislation.questions.results.answers") %></th>
+        <th scope="col" class="text-right"><%= t("legislation.questions.results.percentage") %></th>
+      </tr>
+      </thead>
+      <tbody>
+      <% question.question_options.each do |option| %>
+        <tr class="<%= option_styles(option) %>">
+          <td>
+            <% if most_voted_option?(option) %>
+              <span class="show-for-sr"><%= t("legislation.questions.results.most_voted_answer") %></span>
+            <% end %>
+            <%= option.value %>
+          </td>
+          <td class="text-right"><%= option.answers_count %></td>
+          <td class="text-right"><%= formatted_percentage(option) %></td>
+        </tr>
+      <% end %>
+      </tbody>
+      <tfoot>
+      <tr>
+        <th scope="row"><%= t("legislation.questions.results.total") %></th>
+        <td class="text-right"><strong><%= total_answers %></strong></td>
+        <td class="text-right"><strong><%= number_to_stats_percentage(total_answers.positive? ? 100.0 : 0.0) %></strong>
+        </td>
+      </tr>
+      </tfoot>
+    </table>
+  <% else %>
+    <p>
+      <%= t("legislation.questions.results.open_ended_comments", count: question.comments.count) %>
+      <%= link_to t("legislation.questions.results.view_comments"),
+                  legislation_process_question_path(question.process, question, anchor: "comments") %>
+    </p>
+  <% end %>
+</div>

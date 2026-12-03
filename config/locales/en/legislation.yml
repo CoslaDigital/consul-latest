@@ -107,6 +107,16 @@ en:
         tags_label: "Categories"
       not_verified: "For vote proposals %{verify_account}."
       process_title: Collaborative legislation process
+    results:
+      option: "Option"
+      answers: "Answers"
+      percentage: "Percentage"
+      total: "Total"
+      most_voted_answer: "Most voted answer"
+      open_ended_comments:
+        one: "1 comment"
+        other: "%{count} comments"
+      view_comments: "View discussion"
     summary:
       title: "Summary"
       votes:
