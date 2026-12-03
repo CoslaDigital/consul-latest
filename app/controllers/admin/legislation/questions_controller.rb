@@ -10,9 +10,8 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
     respond_to do |format|
       format.html
       format.csv do
-        send_data generate_csv(@questions),
-                  filename: "#{@process.title.parameterize}-questions-#{Date.today}.csv",
-                  type: "text/csv; charset=utf-8"
+        send_data Legislation::Question::Exporter.new(@questions).to_csv,
+                  filename: "#{@process.title.parameterize}-questions.csv"
       end
     end
   end
@@ -65,39 +64,5 @@ class Admin::Legislation::QuestionsController < Admin::Legislation::BaseControll
       ]
     end
 
-    def generate_csv(questions)
-      CSV.generate(headers: true) do |csv|
-        csv << [
-          t("admin.legislation.questions.table.title"),
-          "Total Question Answers",
-          "Total Question Comments",
-          t("admin.legislation.questions.table.question_options"),
-          "Option Answers Count"
-        ]
 
-        questions.includes(:question_options).each do |question|
-          comments_count = question.comments.count
-
-          if question.question_options.any?
-            question.question_options.each_with_index do |option, index|
-              csv << [
-                index.zero? ? question.title : nil,
-                index.zero? ? question.answers_count : nil,
-                index.zero? ? comments_count : nil,
-                option.value,
-                option.answers_count
-              ]
-            end
-          else
-            csv << [
-              question.title,
-              question.answers_count,
-              comments_count,
-              nil,
-              nil
-            ]
-          end
-        end
-      end
-    end
 end
