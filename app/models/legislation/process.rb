@@ -115,6 +115,10 @@ class Legislation::Process < ApplicationRecord
     Legislation::Process::Phase.new(debate_start_date, debate_end_date, debate_phase_enabled)
   end
 
+  def debate_phase_closed?
+    debate_phase_enabled? && debate_end_date.present? && debate_end_date < Date.current
+  end
+
   def allegations_phase
     Legislation::Process::Phase.new(allegations_start_date,
                                     allegations_end_date, allegations_phase_enabled)
