@@ -2,6 +2,27 @@
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [v2.6.1-local.1](https://github.com/cosladigital/consul-latest/tree/2.6.1-local.1) (2026-12-15)
+
+## What's Changed
+
+### Added
+
+* Feature: Add results view to Legislation Questions
+* Feature: Add view icon to Legislation Processes index
+* Feature: Legislation Questions - add csv download
+
+### Changed
+
+* Polls: don't display comments on Polls
+* Merge release 2.6.1 into Cosla Latest
+* Offers: enhance admin collaborations view with status and date columns
+
+### Fixed
+
+* reinstate feature switch for Offers
+* Remove requirement to validate the document number of a user when casting a vote in a poll if skip_verification is of
+
 ## [2.6.0-local.1](https://github.com/cosladigital/consul-latest/tree/2.6.0-local.1) (2026-11-25)
 
 ## What's Changed
